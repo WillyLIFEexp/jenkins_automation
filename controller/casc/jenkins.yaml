@@ -1,0 +1,112 @@
+jenkins:
+  numExecutors: 0
+  nodes:
+    - permanent:
+        name: "first_agent"
+        remoteFS: "/home/jenkins/agent"
+        numExecutors: 3
+        labelString: "docker"
+        launcher:
+          inbound:
+            workDirSettings:
+              disabled: false
+              failIfWorkDirIsMissing: false
+              internalDir: "remoting"
+    - permanent:
+        name: "local_agent"
+        remoteFS: "/home/jenkins/agent"
+        numExecutors: 1
+        mode: EXCLUSIVE
+        labelString: "local"
+        nodeProperties:
+          - jobRestrictionProperty:
+              jobRestriction:
+                regexNameRestriction:
+                  checkShortName: false
+                  regexExpression: "admin/.*"
+        launcher:
+          inbound:
+            workDirSettings:
+              disabled: false
+              failIfWorkDirIsMissing: false
+              internalDir: "remoting"
+  authorizationStrategy:
+    roleBased:
+      roles:
+        global:
+          - name: "admin"
+            description: "Full control"
+            permissions:
+              - "Overall/Administer"
+            entries:
+              - user: "admin"
+          - name: "users"
+            description: "Can log in and see the dashboard"
+            permissions:
+              - "Overall/Read"
+            entries:
+              - user: "William"
+              - user: "HC"
+              - user: "Jerry"
+              - user: "Robin"
+              - user: "teresa"
+        items:
+          - name: "shared-view"
+            description: "See the shared folder"
+            pattern: "shared"
+            permissions:
+              - "Job/Read"
+            entries:
+              - user: "William"
+              - user: "HC"
+              - user: "Jerry"
+              - user: "Robin"
+              - user: "teresa"
+          - name: "job-creators"
+            description: "Create jobs in shared/jobs"
+            pattern: "shared/jobs"
+            permissions:
+              - "Job/Read"
+              - "Job/Create"
+            entries:
+              - user: "William"
+              - user: "HC"
+              - user: "Jerry"
+              - user: "Robin"
+              - user: "teresa"
+          - name: "job-workers"
+            description: "Configure and run jobs inside shared/jobs"
+            pattern: "shared/jobs/.+"
+            permissions:
+              - "Job/Read"
+              - "Job/Configure"
+              - "Job/Build"
+              - "Job/Cancel"
+              - "Job/Workspace"
+              - "Job/Delete"
+            entries:
+              - user: "William"
+              - user: "HC"
+              - user: "Jerry"
+              - user: "Robin"
+              - user: "teresa"
+          - name: "db-key-editors"
+            description: "Group 1: edit the DB password key file"
+            pattern: "shared"
+            permissions:
+              - "Credentials/View"
+              - "Credentials/Create"
+              - "Credentials/Update"
+              - "Credentials/Delete"
+            entries:
+              - user: "William"
+          - name: "env-key-editors"
+            description: "Group 2: edit the .env key file"
+            pattern: "shared/jobs"
+            permissions:
+              - "Credentials/View"
+              - "Credentials/Create"
+              - "Credentials/Update"
+              - "Credentials/Delete"
+            entries:
+              - user: "HC"
